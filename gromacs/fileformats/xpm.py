@@ -208,7 +208,7 @@ class XPM(utilities.FileUtils):
                 self.logger.debug("Autoconverted colours: %r", colors)
 
             # make an array containing all possible values and let numpy figure out the dtype
-            dtype = numpy.array(colors.values()).dtype
+            dtype = numpy.array(list(colors.values())).dtype
             self.logger.debug("Guessed array type: %s", dtype.name)
 
             # pre-allocate array
