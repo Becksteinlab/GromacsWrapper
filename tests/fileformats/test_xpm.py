@@ -51,3 +51,41 @@ class TestXPM(object):
         time = xpm_df["Time"]
         assert len(time) == 500
         assert time.dtype == np.dtype("int64")  # true for this file
+
+    def test_string_array_dtype(self, xpm):
+        assert xpm.array.dtype.kind == "U"
+
+    def test_numeric_array_dtype(self, tmp_path):
+        xpmfile = tmp_path / "rmsd.xpm"
+        xpmfile.write_text(
+            "/* XPM */\n"
+            "static char *gromacs_xpm[] = {\n"
+            '"3 2   3 1",\n'
+            '"A  c #FFFFFF " /* "0.0" */,\n'
+            '"B  c #808080 " /* "0.5" */,\n'
+            '"C  c #000000 " /* "1.0" */,\n'
+            "/* x-axis:  0 1 2 */\n"
+            "/* y-axis:  0 1 */\n"
+            '"ABC",\n'
+            '"CBA"\n'
+        )
+        x = XPM(filename=str(xpmfile))
+        assert x.array.dtype == np.dtype("float64")
+        assert_almost_equal(x.array, [[1.0, 0.0], [0.5, 0.5], [0.0, 1.0]])
+
+    def test_boolean_array_dtype(self, tmp_path):
+        xpmfile = tmp_path / "hbond.xpm"
+        xpmfile.write_text(
+            "/* XPM */\n"
+            "static char *gromacs_xpm[] = {\n"
+            '"2 2   2 1",\n'
+            '"   c #FFFFFF " /* "None" */,\n'
+            '"o  c #FF0000 " /* "Present" */,\n'
+            "/* x-axis:  0 1 */\n"
+            "/* y-axis:  0 1 */\n"
+            '"o ",\n'
+            '"oo"\n'
+        )
+        x = XPM(filename=str(xpmfile))
+        assert x.array.dtype == np.dtype("bool")
+        assert_equal(x.array, [[True, True], [True, False]])
